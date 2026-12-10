@@ -225,8 +225,8 @@ These items duplicate steps in `RELEASES.md` deliberately: easy to skip, expensi
   release commit.
 - [ ] **A 1.0+ release that keeps its major ships a migration guide for its breaking changes.**
   `scripts/release/preflight.sh mechanics` fails a release whose changelog carries `### Breaking changes` when it keeps
-  the previous tag's major and has no `docs/migrating/v<version>.md` opening with a line that names the small-break
-  exception. A 0.x release needs no guide.
+  the previous tag's major and has no `docs/migrating/v<version>.md`, or one that is empty or that git does not track.
+  A 0.x release needs no guide.
 - [ ] **Prose scrub.** `CHANGELOG.md` and the release-PR body pass Vale + LanguageTool + `unslop`. See
   [`RELEASES.md` § Prose scrubbing](./RELEASES.md#prose-scrubbing).
 - [ ] **Local hooks ran.** `scripts/hooks/pre-push` mirrors CI (markdownlint, shellcheck, actionlint); run it explicitly
