@@ -23,8 +23,9 @@ the agent the skill moved. Replace the checkout with the hosted package:
 anc skill update claude_code    # the host whose skills directory holds the checkout
 ```
 
-`anc skill update` puts the package in place of the checkout and deletes the checkout, `.git` and local edits included.
-`anc skill install` refuses a directory that already holds files and reports `destination-not-empty`.
+`anc skill update` needs anc 0.8.0 or later. It puts the package in place of the checkout and deletes the checkout,
+`.git` and local edits included. `anc skill install` refuses a directory that already holds files and reports
+`destination-not-empty`. With an older `anc`, use the manual install on [anc.dev/skill](https://anc.dev/skill).
 
 ## Where to file issues
 
