@@ -155,8 +155,14 @@ sections, never the bump itself.
   This is stricter than Cargo's convention on purpose: an addition never ships as a last-number bump, so a `^0.y`
   dependent receives only fixes until it opts in.
 - From 1.0, when the sections call for a major, the release agent asks the maintainer: a major, or a minor under the
-  small-break exception. A minor ships `docs/migrating/v<version>.md`, whose first line names the exception, and
-  preflight fails a 1.0+ release that keeps its major and carries `### Breaking changes` without that guide.
+  small-break exception. A 1.0+ release that keeps its major and carries `### Breaking changes` ships
+  `docs/migrating/v<version>.md`, and preflight fails it without that guide. The guide, the PR body, and the changelog
+  say what changed and how to move to the new behavior, never the version the release could have been.
+- A workspace member whose `[package.metadata.changelog]` table sets `breaking_bump = "minor"` computes a minor where
+  `### Breaking changes` calls for a major, so `generate-changelog.py --bump --crate <name>` prints the next minor and
+  the release agent asks no question. Set it on a binary crate only: a library crate keeps the default, `"major"`, since
+  after 1.0 Cargo's `^1` accepts every 1.x and a break shipped in a minor breaks its dependents' builds. A repo that sets
+  it states the rule in its Overrides block.
 
 ### Overrides
 

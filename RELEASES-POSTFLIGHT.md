@@ -26,17 +26,17 @@ directory.
 
 Sub-commands let you re-run one verification in isolation:
 
-| Sub-command     | What it checks                                                                    | In this repo                                |
-| --------------- | --------------------------------------------------------------------------------- | ------------------------------------------- |
-| `release`       | The tag's `release.yml` run concluded `"success"`                                 | SKIPs: no `release.yml`                     |
-| `tap`           | `<owner>/homebrew-tap` `update-formula` + `Publish formula` ran SUCCESS           | SKIPs: no `release.yml` run to match        |
-| `finalize`      | `finalize-release.yml` callback ran in this repo                                  | SKIPs: no `release.yml` run to match        |
-| `make-latest`   | GitHub Release is non-draft, non-prerelease, and `releases/latest` resolves to it | the GitHub Release `gh release create` made |
-| `crates`        | `crates.io` shows the tag's crate at its version                                  | SKIPs: no `Cargo.toml`                      |
-| `tags`          | Every workspace member the release moved is tagged on the binary tag's commit     | SKIPs: no `Cargo.toml`                      |
-| `backport`      | The backport's own subject (`chore(release): sync dev after <tag>`) on `dev`      | the `sync-dev-after-release.sh` PR          |
-| `surface-smoke` | Delegates to `scripts/release/surface-smoke.sh` against the env's deployed URL    | not vendored; the gate does not run         |
-| `all`           | every above                                                                       |                                             |
+| Sub-command     | What it checks                                                                                | In this repo                                            |
+| --------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `release`       | The tag's `release.yml` run concluded `"success"`                                             | SKIPs: no `release.yml`                                 |
+| `tap`           | `<owner>/homebrew-tap`'s `update-formula` run titled `Update <crate> to v<X.Y.Z>` ran SUCCESS | SKIPs: no workflow sends `update-formula` to the tap    |
+| `finalize`      | `finalize-release.yml` callback ran in this repo                                              | SKIPs: no `release.yml` run to match                    |
+| `make-latest`   | GitHub Release is non-draft, non-prerelease, and `releases/latest` resolves to it             | the GitHub Release `gh release create` made             |
+| `crates`        | `crates.io` shows the tag's crate at its version                                              | SKIPs: no `Cargo.toml`                                  |
+| `tags`          | Every workspace member the release moved is tagged on the binary tag's commit                 | SKIPs: no `Cargo.toml`                                  |
+| `backport`      | The backport's own subject (`chore(release): sync dev after <tag>`) on `dev`                  | the `sync-dev-after-release.sh` PR                      |
+| `surface-smoke` | Delegates to `scripts/release/surface-smoke.sh` against the env's deployed URL                | not vendored: SKIPs under `all`, FAILs when run by name |
+| `all`           | every above                                                                                   |                                                         |
 
 Flags:
 
