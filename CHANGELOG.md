@@ -2,6 +2,51 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.7.1] - 2026-12-10
+
+### Added
+
+- `RELEASES-PREFLIGHT.md`: pre-cut go/no-go checklist gating step 1 of `RELEASES.md § Releasing dev to main`. Adapted from `brettdavies/agent-skills@github-repo-setup/references/RELEASES-PREFLIGHT.md` with `[Rust CLI]` rows stripped and skill-bundle specifics (spec-vendor lockstep, `bin/check-update` semantics, `anc skill install` host probe, bundle load probe, prose scrub) added. by @brettdavies in [#30](https://github.com/brettdavies/agentnative-skill/pull/30)
+- Add `references/testing.md`: a per-principle checklist of what a CLI's tests need to prove (P1-P8), with a language-to-harness table, a version disambiguation table, and commit-pinned real-world test suites to adapt. by @brettdavies in [#36](https://github.com/brettdavies/agentnative-skill/pull/36)
+- Add `templates/tests/` with adaptable Rust (assert_cmd), TypeScript (bun), and Python (subprocess + pytest) black-box skeletons.
+- Add the `04-prove-the-contract` eval, which scores whether adapted tests catch seeded contract violations.
+- Add `spec/reading-the-spec.md`, vendored from the spec README's "Reading the spec" section: the `requirements[]` field definitions and the rule for how a flag name in requirement text applies to single-dash and single-letter flags. `SKILL.md` points at it. by @brettdavies in [#47](https://github.com/brettdavies/agentnative-skill/pull/47)
+
+### Changed
+
+- `scripts/sync-dev-after-release.sh` refactored to open a PR against `dev` instead of committing directly, aligning the script with this repo's PR-only convention. Same effective end state per release; the PR-and-merge is now the unit of work, not a direct commit. by @brettdavies in [#28](https://github.com/brettdavies/agentnative-skill/pull/28)
+- `scripts/generate-changelog.py` (consolidated Python) replaces `scripts/generate-changelog.sh`. Same flags (`[--tag vX.Y.Z]`, `--check`, `--dry-run`), same git-cliff + PR-body pipeline, plus duplicate-section guard. by @brettdavies in [#31](https://github.com/brettdavies/agentnative-skill/pull/31)
+- `scripts/sync-dev-after-release.sh` calls the new `generate-changelog.py` for its post-sync idempotency check.
+- Change SKILL.md and getting-started to route agents into the testing layer, with getting-started's iteration bar corrected to zero MUST `fail` rows. by @brettdavies in [#36](https://github.com/brettdavies/agentnative-skill/pull/36)
+- Change `scripts/hooks/pre-push` to take its stdin wait from `HOOK_STDIN_WAIT_SECONDS` (default 5 seconds), the variable the shared brettdavies hook templates read. by @brettdavies in [#45](https://github.com/brettdavies/agentnative-skill/pull/45)
+- Vendor `agentnative-spec` v0.7.0 into `spec/`, up from v0.5.0. P2 accepts a documented introspection command under another name as the schema surface, P3 exempts subcommands that take no arguments or options from the examples MUST and adds the `p3-should-unprefixed-command-list` SHOULD, P5 accepts a documented confirmation flag under another name, and each principle's "Measured by" line lists the audit IDs `anc` reports. by @brettdavies in [#47](https://github.com/brettdavies/agentnative-skill/pull/47)
+- Change the P3 example guidance and the P5 confirmation-flag guidance in `references/` to match the spec: examples are required only on subcommands that take their own arguments or options, and `--yes` / `--force` are the recommended confirmation flag names rather than the only accepted ones.
+- Change the documented scorecard schema from 0.7 to 0.9, the version `anc` 0.7.0 emits, in `SKILL.md`, `getting-started.md`, and `references/testing.md`, and list `anc` 0.7.0 in the `references/testing.md` version table. Schema 0.8 and 0.9 add optional row fields only; the envelope fields the skill describes are unchanged.
+- Change `SKILL.md` to a notice that tells the agent to have the user replace this checkout with the hosted package by running `anc skill update <host>` (anc 0.8.0 or later). by @brettdavies in [#53](https://github.com/brettdavies/agentnative-skill/pull/53)
+
+### Deprecated
+
+- Deprecate installing the `agent-native-cli` skill from this repository. The skill ships from anc.dev as a hosted package that `anc skill install <host>` and `anc skill update <host>` install and update from `https://anc.dev/skill.json`; see https://anc.dev/skill. by @brettdavies in [#53](https://github.com/brettdavies/agentnative-skill/pull/53)
+
+### Fixed
+
+- `scripts/generate-changelog.sh`: PR-number extraction now matches both `(#X)` (git-cliff initial prepend) and `[#X]` (markdown-link form written by the Python expansion step). Re-runs and `--dry-run` no longer abort with empty output on an already-processed `CHANGELOG.md`. by @brettdavies in [#26](https://github.com/brettdavies/agentnative-skill/pull/26)
+- `RELEASES.md` and `RELEASES-RATIONALE.md` corrected to reflect the PR-based dev-sync flow that `scripts/sync-dev-after-release.sh` has shipped since PR #28. The previous text claimed the backport lands directly on `dev` as one signed commit; the script actually cuts a `chore/sync-dev-after-vX.Y.Z` branch and opens a PR. by @brettdavies in [#29](https://github.com/brettdavies/agentnative-skill/pull/29)
+- Fix `scripts/hooks/pre-push` running the full markdownlint + shellcheck mirror on a push that only deletes remote branches; it now prints one line and exits 0. by @brettdavies in [#44](https://github.com/brettdavies/agentnative-skill/pull/44)
+- Fix `scripts/hooks/pre-push` skipping its checks when the piped ref lines end with an unterminated real-sha line after a delete; a last line with no trailing newline now counts like any other. by @brettdavies in [#46](https://github.com/brettdavies/agentnative-skill/pull/46)
+- Fix changelog entries built from PR descriptions with CRLF or CR line endings: their bullets no longer break across two lines in `CHANGELOG.md`, and the description's own bullets appear in place of the PR title. by @brettdavies in [#49](https://github.com/brettdavies/agentnative-skill/pull/49)
+
+### Documentation
+
+- `AGENTS.md`: add `## Documented Solutions` section naming `docs/solutions/` as a searchable knowledge store, the `qmd query "<topic>" --collection solutions` invocation, the canonical frontmatter fields (`module`, `tags`, `problem_type`), and the `ln -s ~/dev/solutions-docs docs/solutions` recreate recipe. by @brettdavies in [#27](https://github.com/brettdavies/agentnative-skill/pull/27)
+- `RELEASES.md` Related docs gets a link to the new `RELEASES-PREFLIGHT.md`, placed above `RELEASES-RATIONALE.md`. by @brettdavies in [#30](https://github.com/brettdavies/agentnative-skill/pull/30)
+- Release docs, contributor docs, agent docs, README, and PR template name `generate-changelog.py` as the entry point. by @brettdavies in [#31](https://github.com/brettdavies/agentnative-skill/pull/31)
+- `RELEASES.md`: new post-publish subsection listing the submodule-pin bump procedure for consumer repos, with `brettdavies/agent-skills` named as the current known consumer. by @brettdavies in [#32](https://github.com/brettdavies/agentnative-skill/pull/32)
+- Document which bundle surfaces the version covers (the root `SKILL.md`, the skill's `name`, `bin/check-update`, `VERSION`, and the vendored spec) and how a release picks its version, in `RELEASES.md` § Versioning. by @brettdavies in [#51](https://github.com/brettdavies/agentnative-skill/pull/51)
+- Rewrite `README.md` as the moved notice, with the install command, the steps to replace an existing checkout, and where to file issues. by @brettdavies in [#53](https://github.com/brettdavies/agentnative-skill/pull/53)
+
+**Full Changelog**: [v0.5.0...v0.7.1](https://github.com/brettdavies/agentnative-skill/compare/v0.5.0...v0.7.1)
+
 ## [0.5.0] - 2026-06-01
 
 ### Added
